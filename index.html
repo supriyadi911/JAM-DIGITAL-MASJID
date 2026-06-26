@@ -229,6 +229,28 @@
         </div>
     </div>
 
+    <!-- Peringatan 1 Menit Sebelum Adzan -->
+    <div id="preAdzanPopup" class="fixed inset-0 bg-black/95 z-50 flex-col items-center justify-center text-center hidden p-6">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.15),transparent_60%)]"></div>
+        <div class="relative z-10 max-w-2xl bg-black/50 border border-sky-500/30 p-12 rounded-3xl shadow-2xl flex flex-col items-center gap-6">
+            <div class="w-24 h-24 bg-sky-500/10 border-2 border-sky-500 rounded-full flex items-center justify-center animate-pulse">
+                <i data-lucide="bell-ring" class="w-12 h-12 text-sky-400"></i>
+            </div>
+            <h2 id="preAdzanPopupTitle" class="text-4xl md:text-5xl font-black text-sky-400 uppercase tracking-widest">
+                Persiapan Adzan
+            </h2>
+            <div class="font-digital text-7xl md:text-8xl font-black text-white tracking-widest my-2" id="preAdzanTimer">
+                01:00
+            </div>
+            <p class="text-xl md:text-2xl text-emerald-400 font-bold tracking-wide mt-2">
+                Menuju Waktu Sholat Berjamaah
+            </p>
+            <p class="text-sm text-gray-400 italic max-w-md mt-2">
+                "Mohon bersiap-siap, tinggalkan aktivitas, dan segera menuju shaf sholat."
+            </p>
+        </div>
+    </div>
+
     <!-- Adzan Popup -->
     <div id="adzanPopup" class="fixed inset-0 bg-black/95 z-50 flex-col items-center justify-center text-center hidden p-6">
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.15),transparent_60%)]"></div>
@@ -240,7 +262,7 @@
                 Adzan Maghrib
             </h2>
             <p class="text-2xl text-emerald-400 font-bold tracking-wide">
-                Telah Memasuki Waktu Sholat Berjamaah
+                Adzan Sedang Dikumandangkan
             </p>
             <p class="text-sm text-gray-400 italic max-w-md mt-2">
                 "Sesungguhnya shalat berjamaah lebih utama dua puluh tujuh derajat dibanding shalat sendirian."
@@ -583,19 +605,27 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="text-xs text-gray-400 block mb-1">Suara Adzan</label>
-                            <select id="cfgAdzanSound" class="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                                <option value="makkah">Adzan Makkah (Merdu)</option>
-                                <option value="madinah">Adzan Madinah (Klasik)</option>
-                                <option value="beep">Beep LED Sederhana</option>
-                            </select>
-                        </div>
-                        <div class="flex items-end">
-                            <button onclick="testAudio()" class="w-full bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/30 text-cyan-400 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-                                <i data-lucide="volume-2" class="w-4 h-4"></i> Uji Audio Adzan
+                    <!-- PENGATURAN ADZAN & TOMBOL UJI COBA POPUP -->
+                    <div class="border-t border-white/5 pt-4 mt-2">
+                        <label class="text-xs text-gray-400 block mb-3 font-semibold">Pengaturan Suara & Simulasi Tampilan Adzan</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-[10px] text-gray-400">Pilih Suara Adzan</label>
+                                <select id="cfgAdzanSound" class="w-full bg-black border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    <option value="makkah">Adzan Makkah (Merdu)</option>
+                                    <option value="madinah">Adzan Madinah (Klasik)</option>
+                                    <option value="beep">Beep LED Sederhana</option>
+                                </select>
+                            </div>
+                            <button onclick="testPreAdzanPopup()" class="w-full bg-sky-950/80 hover:bg-sky-900 border border-sky-500/30 text-sky-400 py-2.5 rounded-lg text-xs font-bold tracking-wider transition-all flex items-center justify-center gap-1.5 self-end shadow-sm">
+                                <i data-lucide="bell-ring" class="w-4 h-4"></i> Tes Popup 1 Menit
                             </button>
+                            <button onclick="testAdzanPopup()" class="w-full bg-amber-950/80 hover:bg-amber-900 border border-amber-500/30 text-amber-400 py-2.5 rounded-lg text-xs font-bold tracking-wider transition-all flex items-center justify-center gap-1.5 self-end shadow-sm">
+                                <i data-lucide="mic" class="w-4 h-4"></i> Tes Popup Adzan
+                            </button>
+                        </div>
+                        <div class="text-[10px] text-gray-500 mt-2 italic">
+                            * Uji coba popup akan menutup jendela pengaturan sementara dan memutar simulasi langsung di layar utama selama beberapa detik.
                         </div>
                     </div>
                 </div>
@@ -701,6 +731,8 @@
         let isKhutbahMode = false;
         let iqamahCountdownVal = 0;
         let iqamahInterval = null;
+        let preAdzanInterval = null;
+        let preAdzanCountdownVal = 60;
         let lastFetchedDateStr = "";
         let wakeLock = null; // Menahan layar perangkat agar Always On
 
@@ -1393,6 +1425,12 @@
                 `-${String(diffHours).padStart(2,'0')}:${String(diffMins).padStart(2,'0')}:${String(diffSecs).padStart(2,'0')}`;
 
             const adzanValidList = ["Subuh", "Dhuhr", "Asr", "Maghrib", "Ishaa"];
+            
+            // Trigger peringatan 1 menit (60 detik) sebelum Adzan
+            if (diffTotalSecs === 60 && adzanValidList.includes(nextSholatKey)) {
+                triggerPreAdzanWarning(nextSholatKey);
+            }
+
             if (diffTotalSecs === 0 && adzanValidList.includes(nextSholatKey)) {
                 const dayVal = now.getDay();
                 if (dayVal === 5 && nextSholatKey === "Dhuhr") {
@@ -1403,9 +1441,38 @@
             }
         }
 
+        function triggerPreAdzanWarning(sholatName) {
+            const popup = document.getElementById('preAdzanPopup');
+            document.getElementById('preAdzanPopupTitle').textContent = `Persiapan ${sholatName}`;
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+            
+            preAdzanCountdownVal = 60;
+            document.getElementById('preAdzanTimer').textContent = "01:00";
+            
+            if (preAdzanInterval) clearInterval(preAdzanInterval);
+            
+            preAdzanInterval = setInterval(() => {
+                preAdzanCountdownVal--;
+                const s = String(preAdzanCountdownVal).padStart(2, '0');
+                document.getElementById('preAdzanTimer').textContent = `00:${s}`;
+                
+                if (preAdzanCountdownVal <= 0) {
+                    clearInterval(preAdzanInterval);
+                    popup.classList.add('hidden');
+                    popup.classList.remove('flex');
+                }
+            }, 1000);
+        }
+
         function triggerAdzanAlarm(sholatName) {
             if (isAdzanPlaying) return;
             isAdzanPlaying = true;
+
+            // Sembunyikan popup pre-adzan jika masih terbuka
+            if (preAdzanInterval) clearInterval(preAdzanInterval);
+            document.getElementById('preAdzanPopup').classList.add('hidden');
+            document.getElementById('preAdzanPopup').classList.remove('flex');
 
             const popup = document.getElementById('adzanPopup');
             document.getElementById('adzanPopupTitle').textContent = `Adzan ${sholatName}`;
@@ -1749,21 +1816,72 @@
             };
         }
 
-        function testAudio() {
+        // FUNGSI UJI COBA POPUP (TESTING)
+
+        function testPreAdzanPopup() {
+            // Tutup pengaturan terlebih dahulu
+            closeSettings();
+            
+            const dummySholatName = document.getElementById('nextSholatName').textContent || "Maghrib";
+            
+            // Panggil simulasi
+            triggerPreAdzanWarning(dummySholatName);
+            showToast("Memulai simulasi Popup Persiapan 1 Menit...");
+
+            // Karena ini simulasi, kita paksa hitung mundur mulai dari 10 detik agar user tidak menunggu terlalu lama
+            clearInterval(preAdzanInterval);
+            preAdzanCountdownVal = 10; 
+            document.getElementById('preAdzanTimer').textContent = "00:10";
+            
+            preAdzanInterval = setInterval(() => {
+                preAdzanCountdownVal--;
+                const s = String(preAdzanCountdownVal).padStart(2, '0');
+                document.getElementById('preAdzanTimer').textContent = `00:${s}`;
+                
+                if (preAdzanCountdownVal <= 0) {
+                    clearInterval(preAdzanInterval);
+                    document.getElementById('preAdzanPopup').classList.add('hidden');
+                    document.getElementById('preAdzanPopup').classList.remove('flex');
+                    showToast("Simulasi selesai.");
+                }
+            }, 1000);
+        }
+
+        function testAdzanPopup() {
+            // Tutup pengaturan terlebih dahulu
+            closeSettings();
+            
+            const dummySholatName = document.getElementById('nextSholatName').textContent || "Maghrib";
+            
+            // Paksa berhenti pre-adzan jika sedang berjalan
+            if (preAdzanInterval) clearInterval(preAdzanInterval);
+            document.getElementById('preAdzanPopup').classList.add('hidden');
+            document.getElementById('preAdzanPopup').classList.remove('flex');
+
+            showToast("Memulai simulasi Adzan...");
+            
+            isAdzanPlaying = true;
+            const popup = document.getElementById('adzanPopup');
+            document.getElementById('adzanPopupTitle').textContent = `Adzan ${dummySholatName} (Uji Coba)`;
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+
             const audio = document.getElementById('adzanAudio');
             const selectType = document.getElementById('cfgAdzanSound').value;
             audio.src = AUDIO_ASSETS[selectType] || AUDIO_ASSETS.makkah;
-            audio.play()
-                .then(() => {
-                    showToast("Memulai uji coba audio adzan (5 detik)...");
-                    setTimeout(() => {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    }, 5000);
-                })
-                .catch(() => {
-                    showToast("Gagal memuat atau memutar audio.", "error");
-                });
+            audio.play().catch(e => console.log("Audio diblokir pada simulasi"));
+
+            // Hentikan simulasi otomatis setelah 10 detik
+            setTimeout(() => {
+                if (isAdzanPlaying) {
+                    isAdzanPlaying = false;
+                    audio.pause();
+                    audio.currentTime = 0;
+                    popup.classList.add('hidden');
+                    popup.classList.remove('flex');
+                    showToast("Simulasi Adzan selesai.");
+                }
+            }, 10000);
         }
 
         async function requestFullscreenTV() {
